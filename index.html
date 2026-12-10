@@ -745,6 +745,7 @@ async function loadIcal(houseKey, url){
   if(!url){ setCalStatus(houseKey,'idle'); return; }
   setCalStatus(houseKey,'loading');
   const proxies = [
+    u => '/cal/' + houseKey + '.ics',
     u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
     u => 'https://corsproxy.io/?' + encodeURIComponent(u),
     u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
@@ -1744,5 +1745,6 @@ if(heroImgs.length>1)setInterval(()=>{
 const today=new Date().toISOString().split('T')[0];
 ['f-from','f-to'].forEach(id=>{const e=document.getElementById(id);if(e)e.min=today});
 </script>
+<script>(function(){var P='el',U={el:'/',en:'/en/',de:'/de/',fr:'/fr/',it:'/it/',tr:'/tr/'};if(typeof setLang!=='function')return;var o=setLang;window.setLang=setLang=function(l){var e=window.event;if(e&&e.isTrusted&&e.type==='click'&&l!==P&&U[l]){try{localStorage.setItem('ch_lang',l)}catch(x){}location.href=U[l]+(location.hash||'');return;}return o(l);};})();</script>
 </body>
 </html>
