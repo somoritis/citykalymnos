@@ -399,7 +399,7 @@
       </div>
       <div class="prop-info">
         <div class="prop-name">City Stone Houses Kalymnos · 1</div>
-        <div class="prop-sub">Πόθια · 2-4 άτομα · persons</div>
+        <div class="prop-sub">Πόθια · Έως 5 άτομα · up to 5 persons</div>
         <div class="chips">
           <span class="chip">🛏️ 2 Rooms</span><span class="chip">📺 TV</span><span class="chip">📶 Wi-Fi</span><span class="chip">❄️ A/C</span><span class="chip">🫧 Washing Machine</span><span class="chip">☕ Coffee Maker</span><span class="chip">🍞 Toaster</span><span class="chip">💨 Hair Dryer</span><span class="chip">👕 Iron</span><span class="chip">🍳 Cookware</span><span class="chip">🍽️ Plates</span><span class="chip">🥃 Glasses</span><span class="chip">🧸 Baby Cot</span><span class="chip">🏖️ Near Sea</span>
         </div>
@@ -426,7 +426,7 @@
       </div>
       <div class="prop-info">
         <div class="prop-name">City Stone Houses Kalymnos · 2</div>
-        <div class="prop-sub">Πόθια · 2-4 άτομα · persons</div>
+        <div class="prop-sub">Πόθια · Έως 5 άτομα · up to 5 persons</div>
         <div class="chips">
           <span class="chip">🛏️ 2 Rooms</span><span class="chip">📺 TV</span><span class="chip">📶 Wi-Fi</span><span class="chip">❄️ A/C</span><span class="chip">🫧 Washing Machine</span><span class="chip">☕ Coffee Maker</span><span class="chip">🍞 Toaster</span><span class="chip">💨 Hair Dryer</span><span class="chip">👕 Iron</span><span class="chip">🍳 Cookware</span><span class="chip">🍽️ Plates</span><span class="chip">🥃 Glasses</span><span class="chip">🧸 Baby Cot</span><span class="chip">🏖️ Near Sea</span>
         </div>
