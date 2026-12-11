@@ -5,7 +5,7 @@
 <meta charset="UTF-8"><script async src="https://www.googletagmanager.com/gtag/js?id=G-L4FQ1K01JT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});gtag('js',new Date());gtag('config','G-L4FQ1K01JT');</script><link rel="stylesheet" href="/styles.css"><script src="/consent-banner.js" defer></script><script src="/faq.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Apartments in Pothia, Kalymnos – near the port | City Stone Houses</title>
-<meta name="description" content="Holiday apartments in Pothia, Kalymnos, 3 minutes by car from the ferry port. Whole apartment for up to 5 guests, full kitchen, self check-in. Book direct, no fees.">
+<meta name="description" content="Holiday apartments in Pothia, Kalymnos, 3 minutes by car from the ferry port. Whole apartment for up to 5 guests, full kitchen, self check-in. −30% when you book direct.">
 <meta name="keywords" content="Kalymnos apartments, Pothia accommodation, Kalymnos rooms to rent, Kalymnos apartments Pothia, where to stay Kalymnos, Kalymnos vacation rental, Kalymnos accommodation">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://citystonehouseskalymnos.gr/en/">
@@ -20,7 +20,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="City Stone Houses Kalymnos">
 <meta property="og:title" content="Apartments in Pothia, Kalymnos – near the port | City Stone Houses">
-<meta property="og:description" content="Holiday apartments in Pothia, Kalymnos, 3 minutes by car from the ferry port. Whole apartment for up to 5 guests, full kitchen, self check-in. Book direct, no fees.">
+<meta property="og:description" content="Holiday apartments in Pothia, Kalymnos, 3 minutes by car from the ferry port. Whole apartment for up to 5 guests, full kitchen, self check-in. −30% when you book direct.">
 <meta property="og:url" content="https://citystonehouseskalymnos.gr/en/">
 <meta property="og:image" content="https://citystonehouseskalymnos.gr/citystone/images/c1_1.jpg">
 <meta property="og:locale" content="en_GB">
@@ -1247,6 +1247,10 @@ function syncAvailCols(){
           </select>
         </div>
         <div class="form-field">
+          <label>How did you find us?</label>
+          <select id="f-source"><option value="">— Select —</option><option value="Google">Google</option><option value="Booking.com">Booking.com</option><option value="Airbnb">Airbnb</option><option value="Expedia/Vrbo">Expedia / Vrbo</option><option value="Facebook/Instagram">Facebook / Instagram</option><option value="AI">AI (ChatGPT etc.)</option><option value="Friend">Friend / recommendation</option><option value="Returning guest">I've stayed here before</option><option value="Other">Other</option></select>
+        </div>
+        <div class="form-field">
           <label>Message</label>
           <textarea id="f-msg" placeholder="Questions, special requests..."></textarea>
         </div>
@@ -1689,10 +1693,12 @@ async function submitForm(){
         'Check-out':to,
         'Νύχτες':nights,
         'Άτομα':persons,
-        'Μήνυμα':msg||'—'
+        'Μήνυμα':msg||'—',
+        'Πώς μας βρήκατε':(document.getElementById('f-source')||{}).value||'—'
       })
     });
     emailSent=res.ok;
+    if(emailSent&&typeof gtag==='function')gtag('event','generate_lead',{lead_source:(document.getElementById('f-source')||{}).value||'none',property:prop||'',page_language:document.documentElement.lang});
   }catch(e){ console.warn('Email send failed:',e); }
 
   if(emailSent){
@@ -1726,6 +1732,7 @@ function resetForm(){
   document.getElementById('f-prop').value='';
   document.getElementById('f-email').value='';
   document.getElementById('f-msg').value='';
+  var fsrc=document.getElementById('f-source');if(fsrc)fsrc.value='';
   document.getElementById('priceEst').classList.remove('show');
   sel.key=null;sel.from=null;sel.to=null;renderCal('house1');renderCal('house2');
 }
@@ -1747,5 +1754,6 @@ const today=new Date().toISOString().split('T')[0];
 
 <script>(function(){var P='en',U={el:'/',en:'/en/',de:'/de/',fr:'/fr/',it:'/it/',tr:'/tr/'};if(typeof setLang!=='function')return;var o=setLang;window.setLang=setLang=function(l){var e=window.event;if(e&&e.isTrusted&&e.type==='click'&&l!==P&&U[l]){try{localStorage.setItem('ch_lang',l);localStorage.setItem('ch_pref',l)}catch(x){}location.href=U[l]+(location.hash||'');return;}return o(l);};})();</script>
 <script>try{setLang('en')}catch(e){}</script>
+<script>/*cs_events*/document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a||typeof gtag!=='function')return;var h=a.getAttribute('href')||'',t=null;if(/^https?:\/\/(wa\.me|api\.whatsapp\.com)/i.test(h))t='click_whatsapp';else if(/^tel:/i.test(h))t='click_phone';else if(/^viber:/i.test(h))t='click_viber';else if(/^mailto:/i.test(h))t='click_email';if(t)gtag('event',t,{page_language:document.documentElement.lang,page_path:location.pathname});},true);</script>
 </body>
 </html>
