@@ -1,0 +1,127 @@
+name: One-off seo fix4
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix
+        run: |
+          cat > /tmp/fix4.py <<'PYEOF'
+          import re, glob, html as H
+          B = 'https://citystonehouseskalymnos.gr'
+          def rd(f): return open(f, encoding='utf-8', newline='').read()
+          def wr(f, s): open(f, 'w', encoding='utf-8', newline='').write(s)
+          log = []
+          # ---------- 1. FR/IT/TR titles, descriptions, H1 ----------
+          CSS = "<style>.hero .hero-brand{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,8vw,100px);font-weight:300;color:var(--black);line-height:1;margin-bottom:32px;opacity:0;animation:fadeUp .8s .5s forwards}.hero .hero-brand em{font-style:italic;color:var(--teal)}.hero .hero-brand strong{font-weight:700;display:block}.hero h1.hero-badge{font-family:inherit;font-size:11px;font-weight:600;line-height:1.6;color:var(--dark-mid);margin-bottom:28px;animation:fadeUp .8s .3s forwards}</style>"
+          P = {
+           'fr': ("Appartements à Pothia, Kalymnos – près du port | City Stone Houses",
+                  "Appartements de vacances à Pothia (Kalymnos), près du port. Logement entier jusqu'à 5 personnes, cuisine, self check-in. Réservez en direct : −30 %.",
+                  "Appartements à Pothia, Kalymnos – près du port"),
+           'it': ("Appartamenti a Pothia, Kalymnos – vicino al porto | City Stone Houses",
+                  "Appartamenti vacanze a Pothia (Kalymnos), vicino al porto. Casa intera fino a 5 persone, cucina, self check-in. Prenota direttamente: −30%.",
+                  "Appartamenti a Pothia, Kalymnos – vicino al porto"),
+           'tr': ("Kalimnos Pothia'da kiralık daire – limana yakın | City Stone Houses",
+                  "Kalimnos, Pothia'da tatil daireleri, limana yakın. 5 kişiye kadar tüm daire, mutfak, self check-in. Doğrudan rezervasyonda %30 indirim.",
+                  "Kalimnos Pothia'da kiralık daire – limana yakın"),
+          }
+          for L, (t, d, h1) in P.items():
+              f = L + '/index.html'; s = rd(f)
+              a = H.escape(t, quote=True); dd = H.escape(d, quote=True)
+              s, n1 = re.subn(r'<title>[^<]*</title>', '<title>' + H.escape(t, quote=False) + '</title>', s, count=1)
+              s, n2 = re.subn(r'(<meta\s+name="description"\s+content=")[^"]*(")', lambda m: m.group(1) + dd + m.group(2), s, count=1)
+              s, n3 = re.subn(r'(<meta\s+property="og:title"\s+content=")[^"]*(")', lambda m: m.group(1) + a + m.group(2), s, count=1)
+              s, n4 = re.subn(r'(<meta\s+property="og:description"\s+content=")[^"]*(")', lambda m: m.group(1) + dd + m.group(2), s, count=1)
+              s, n5 = re.subn(r'<div class="hero-badge">[^<]*</div>', lambda m: '<h1 class="hero-badge">' + H.escape(h1, quote=False) + '</h1>', s, count=1)
+              s, n6 = re.subn(r'<h1 translate="no">(\s*<em>City Stone</em><br>\s*<strong>Houses</strong>\s*)</h1>', r'<div class="hero-brand" translate="no">\1</div>', s, count=1)
+              if 'hero-brand{' not in s:
+                  k = s.find('</head>'); s = s[:k] + CSS + '\n' + s[k:]
+              assert (n1, n2, n3, n4, n5, n6) == (1,)*6 and len(re.findall(r'<h1', s)) == 1, (L, n1, n2, n3, n4, n5, n6)
+              wr(f, s); log.append('titles ' + L)
+          # ---------- 2. "no fees" -> -30% ----------
+          R = [
+           ('Κράτηση απευθείας χωρίς προμήθειες.', '−30% σε απευθείας κράτηση.'),
+           ('Book direct, no fees.', '−30% when you book direct.'),
+           ('Direkt buchen ohne Gebühren.', '−30 % bei Direktbuchung.'),
+           ('Book direct with no platform fees.', 'Book direct and save 30%.'),
+           ('Direkt buchen ohne Plattformgebühren.', 'Bei Direktbuchung 30 % sparen.'),
+          ]
+          for f in sorted(set(glob.glob('*.html') + glob.glob('*/*.html'))):
+              s = rd(f); o = s
+              for x, y in R: s = s.replace(x, y)
+              if s != o: wr(f, s); log.append('nofees ' + f)
+          # ---------- 3. how-to: description + late-arrival box ----------
+          HT = {
+           '': ("Οδηγός 2027 για την Κάλυμνο: πλοία Κως–Κάλυμνος 25–50', πτήσεις από Αθήνα, δρομολόγια από Ρόδο και Bodrum, χρήσιμες συμβουλές. Φτάνετε αργά; Self check-in, 3' με αυτοκίνητο από το λιμάνι, −30% σε απευθείας κράτηση.",
+                "Φτάνετε αργά;", "Self check-in · 3 λεπτά με αυτοκίνητο από το λιμάνι · −30% σε απευθείας κράτηση", "Δείτε διαθεσιμότητα →", B + '/#request'),
+           'en': ("Kalymnos 2027 travel guide: ferries Kos–Kalymnos 25–50 min, flights from Athens, Rhodes & Bodrum routes, practical tips. Arriving late? Self check-in, 3 min by car from the port, −30% direct.",
+                "Arriving late?", "Self check-in · 3 minutes by car from the port · −30% when you book direct", "Check availability →", B + '/en/#request'),
+           'de': ("Kalymnos-Reiseguide 2027: Fähren Kos–Kalymnos 25–50 Min., Flüge ab Athen, Verbindungen ab Rhodos & Bodrum, Tipps. Späte Ankunft? Self Check-in, 3 Autominuten vom Hafen, −30 % bei Direktbuchung.",
+                "Späte Ankunft?", "Self Check-in · 3 Autominuten vom Hafen · −30 % bei Direktbuchung", "Verfügbarkeit prüfen →", B + '/de/#request'),
+           'fr': ("Guide Kalymnos 2027 : ferries Kos–Kalymnos 25–50 min, vols depuis Athènes, liaisons Rhodes & Bodrum, conseils. Arrivée tardive ? Self check-in, à 3 min en voiture du port, −30 % en direct.",
+                "Arrivée tardive ?", "Self check-in · à 3 minutes en voiture du port · −30 % en réservant en direct", "Voir les disponibilités →", B + '/fr/#request'),
+           'it': ("Guida Kalymnos 2027: traghetti Kos–Kalymnos 25–50 min, voli da Atene, collegamenti da Rodi e Bodrum, consigli. Arrivo tardi? Self check-in, a 3 min in auto dal porto, −30% prenotando direttamente.",
+                "Arrivate tardi?", "Self check-in · a 3 minuti in auto dal porto · −30% prenotando direttamente", "Verifica disponibilità →", B + '/it/#request'),
+           'tr': ("Kalimnos 2027 rehberi: Kos–Kalimnos feribotu 25–50 dk, Atina'dan uçuşlar, Rodos ve Bodrum bağlantıları, ipuçları. Geç mi varıyorsunuz? Self check-in, limana arabayla 3 dk, doğrudan rezervasyonda %30 indirim.",
+                "Geç mi varıyorsunuz?", "Self check-in · limana arabayla 3 dakika · doğrudan rezervasyonda %30 indirim", "Müsaitliği kontrol et →", B + '/tr/#request'),
+          }
+          for L, (desc, q, txt, btn, url) in HT.items():
+              f = (L + '/' if L else '') + 'how-to-get-to-kalymnos.html'; s = rd(f)
+              dd = H.escape(desc, quote=True)
+              s, n = re.subn(r'(<meta\s+name="description"\s+content=")[^"]*(")', lambda m: m.group(1) + dd + m.group(2), s, count=1); assert n == 1, f
+              s = re.sub(r'(<meta\s+property="og:description"\s+content=")[^"]*(")', lambda m: m.group(1) + dd + m.group(2), s, count=1)
+              if 'class="late-box"' not in s:
+                  box = ('\n  <div class="late-box" style="background:#fff7e6;border:1px solid #f0d9a8;border-radius:14px;padding:16px 20px;margin:16px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">'
+                         '<p style="margin:0;"><strong>' + H.escape(q, quote=False) + '</strong> ' + H.escape(txt, quote=False) + '</p>'
+                         '<a href="' + url + '" style="background:var(--navy);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;text-decoration:none;white-space:nowrap;">' + H.escape(btn, quote=False) + '</a></div>')
+                  i = s.find('<main'); j = s.find('<div class="card"', i); k = s.find('</div>', j) + 6
+                  assert i > 0 and j > 0
+                  s = s[:k] + box + s[k:]
+              wr(f, s); log.append('howto ' + f)
+          # ---------- 4. "How did you find us" field + lead event + click events ----------
+          SRC = {
+           'index.html': ('Πώς μας βρήκατε;', '— Επιλέξτε —', 'AI (ChatGPT κ.λπ.)', 'Από φίλο / σύσταση', 'Έχω ξαναμείνει εδώ', 'Άλλο'),
+           'en/index.html': ('How did you find us?', '— Select —', 'AI (ChatGPT etc.)', 'Friend / recommendation', "I've stayed here before", 'Other'),
+           'de/index.html': ('Wie haben Sie uns gefunden?', '— Bitte wählen —', 'KI (ChatGPT usw.)', 'Freunde / Empfehlung', 'Ich war schon einmal hier', 'Sonstiges'),
+           'fr/index.html': ('Comment nous avez-vous trouvés ?', '— Choisir —', 'IA (ChatGPT, etc.)', 'Ami / recommandation', "J'ai déjà séjourné ici", 'Autre'),
+           'it/index.html': ('Come ci avete trovato?', '— Seleziona —', 'IA (ChatGPT ecc.)', 'Amico / consiglio', 'Ho già soggiornato qui', 'Altro'),
+           'tr/index.html': ('Bizi nasıl buldunuz?', '— Seçiniz —', 'Yapay zekâ (ChatGPT vb.)', 'Arkadaş / tavsiye', 'Daha önce burada kaldım', 'Diğer'),
+          }
+          for f, (lab, choose, ai, friend, again, other) in SRC.items():
+              s = rd(f)
+              if 'id="f-source"' in s: continue
+              opts = [('', choose), ('Google', 'Google'), ('Booking.com', 'Booking.com'), ('Airbnb', 'Airbnb'), ('Expedia/Vrbo', 'Expedia / Vrbo'),
+                      ('Facebook/Instagram', 'Facebook / Instagram'), ('AI', ai), ('Friend', friend), ('Returning guest', again), ('Other', other)]
+              field = ('<div class="form-field">\n          <label>' + H.escape(lab, quote=False) + '</label>\n          <select id="f-source">'
+                       + ''.join('<option value="' + v + '">' + H.escape(t, quote=False) + '</option>' for v, t in opts) + '</select>\n        </div>\n        ')
+              s, n = re.subn(r'(<div class="form-field">\s*<label>[^<]*</label>\s*<textarea id="f-msg")', lambda m: field + m.group(1), s, count=1); assert n == 1, f
+              a = "'Μήνυμα':msg||'—'"; assert s.count(a) == 1, f
+              s = s.replace(a, a + ",\n        'Πώς μας βρήκατε':(document.getElementById('f-source')||{}).value||'—'")
+              a = 'emailSent=res.ok;'; assert s.count(a) == 1, f
+              s = s.replace(a, a + "\n    if(emailSent&&typeof gtag==='function')gtag('event','generate_lead',{lead_source:(document.getElementById('f-source')||{}).value||'none',property:prop||'',page_language:document.documentElement.lang});")
+              a = "document.getElementById('f-msg').value='';"; assert s.count(a) == 1, f
+              s = s.replace(a, a + "\n  var fsrc=document.getElementById('f-source');if(fsrc)fsrc.value='';")
+              wr(f, s); log.append('form ' + f)
+          EV = ("<script>/*cs_events*/document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a||typeof gtag!=='function')return;var h=a.getAttribute('href')||'',t=null;"
+                "if(/^https?:\\/\\/(wa\\.me|api\\.whatsapp\\.com)/i.test(h))t='click_whatsapp';else if(/^tel:/i.test(h))t='click_phone';else if(/^viber:/i.test(h))t='click_viber';else if(/^mailto:/i.test(h))t='click_email';"
+                "if(t)gtag('event',t,{page_language:document.documentElement.lang,page_path:location.pathname});},true);</script>")
+          for f in sorted(set(glob.glob('*.html') + glob.glob('*/*.html'))):
+              if f.startswith('citystone/'): continue
+              s = rd(f)
+              if 'gtag(' not in s or 'cs_events' in s: continue
+              k = s.rfind('</body>')
+              if k < 0: continue
+              s = s[:k] + EV + '\n' + s[k:]; wr(f, s); log.append('events ' + f)
+          print('\n'.join(log))
+          PYEOF
+          python3 /tmp/fix4.py
+      - name: Commit
+        run: |
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "FR/IT/TR titles+H1, -30% instead of no fees, how-to late-arrival box, lead source field, click/lead events" && git push; fi
