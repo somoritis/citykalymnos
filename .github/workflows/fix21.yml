@@ -1,0 +1,47 @@
+name: fix21
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          python3 - <<'PY'
+          def rd(p): return open(p,encoding='utf-8',newline='').read()
+          def wr(p,s): open(p,'w',encoding='utf-8',newline='').write(s)
+          import os
+          assert os.path.exists('where-to-stay-kalymnos.html')
+          EN='<link rel="alternate" hreflang="en" href="https://citystonehouseskalymnos.gr/en/where-to-stay-kalymnos.html">'
+          EL='<link rel="alternate" hreflang="el" href="https://citystonehouseskalymnos.gr/where-to-stay-kalymnos.html">\n'
+          for l in ('en','de','it','fr','tr'):
+              p=l+'/where-to-stay-kalymnos.html'; s=rd(p)
+              assert s.count(EN)==1 and 'hreflang="el"' not in s, p
+              wr(p,s.replace(EN,EL+EN))
+          p='sitemap.xml'; s=rd(p)
+          SEN='<xhtml:link rel="alternate" hreflang="en" href="https://citystonehouseskalymnos.gr/en/where-to-stay-kalymnos.html"/>'
+          SEL='<xhtml:link rel="alternate" hreflang="el" href="https://citystonehouseskalymnos.gr/where-to-stay-kalymnos.html"/>\n    '
+          assert s.count(SEN)==5 and 'gr/where-to-stay' not in s
+          s=s.replace(SEN,SEL+SEN)
+          blk='  <url>\n    <loc>https://citystonehouseskalymnos.gr/where-to-stay-kalymnos.html</loc>\n    <xhtml:link rel="alternate" hreflang="el" href="https://citystonehouseskalymnos.gr/where-to-stay-kalymnos.html"/>\n'
+          for h in ('en','de','it','fr','tr'):
+              blk+='    <xhtml:link rel="alternate" hreflang="%s" href="https://citystonehouseskalymnos.gr/%s/where-to-stay-kalymnos.html"/>\n'%(h,h)
+          blk+='    <xhtml:link rel="alternate" hreflang="x-default" href="https://citystonehouseskalymnos.gr/en/where-to-stay-kalymnos.html"/>\n    <lastmod>2026-12-14</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n'
+          assert s.count('</urlset>')==1
+          wr(p,s.replace('</urlset>',blk+'</urlset>'))
+          p='index.html'; s=rd(p)
+          a='<span class="footer-note">Δίπλα στο λιμάνι — εύκολη ημερήσια εκδρομή στην Ψέριμο</span>'
+          b='<a href="/where-to-stay-kalymnos.html">Πού να μείνετε στην Κάλυμνο</a><span class="footer-note">Πόθια, Μασούρι ή Μυρτιές — ειλικρινής οδηγός</span>'
+          assert s.count(a)==1 and 'where-to-stay' not in s
+          wr(p,s.replace(a,a+b))
+          print('OK')
+          PY
+      - name: commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Where to stay: Greek hreflang, sitemap, footer link"
+          git push
